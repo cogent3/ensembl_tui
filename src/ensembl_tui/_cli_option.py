@@ -261,6 +261,12 @@ mask_ref = click.option(
     is_flag=True,
     help="Masking uses features from ref species only.",
 )
+strict_masking = click.option(
+    "--strict_masking",
+    is_flag=True,
+    help="With --mask_shadow, entirely mask sequences that have none of the "
+    "biotypes. Cannot be used with --mask_ref.",
+)
 limit = click.option(
     "--limit",
     type=int,

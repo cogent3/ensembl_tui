@@ -501,6 +501,7 @@ def homologs(
 @cli_opt.mask
 @cli_opt.mask_shadow
 @cli_opt.mask_ref
+@cli_opt.strict_masking
 @cli_opt.ref_coords
 @cli_opt.limit
 @cli_opt.force
@@ -515,6 +516,7 @@ def alignments(
     mask: list[str] | None,
     mask_shadow: list[str] | None,
     mask_ref: bool,
+    strict_masking: bool,
     ref_coords: list[eti_genome.genome_segment],
     limit: int | None,
     force_overwrite: bool,
@@ -533,6 +535,20 @@ def alignments(
     if mask and mask_shadow:
         eti_util.print_colour(
             text="ERROR: cannot specify both mask and mask_shadow",
+            colour="red",
+        )
+        sys.exit(1)
+
+    if strict_masking and not mask_shadow:
+        eti_util.print_colour(
+            text="ERROR: strict_masking requires mask_shadow",
+            colour="red",
+        )
+        sys.exit(1)
+
+    if strict_masking and mask_ref:
+        eti_util.print_colour(
+            text="ERROR: cannot specify both strict_masking and mask_ref",
             colour="red",
         )
         sys.exit(1)
@@ -612,6 +628,7 @@ def alignments(
         mask_features=mask,
         shadow=shadow,
         mask_ref=mask_ref,
+        strict_masking=strict_masking,
     )
     output = open_data_store(outdir, mode="w", suffix="fa")
     writer = get_app("write_seqs", format_name="fasta", data_store=output)

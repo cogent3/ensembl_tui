@@ -256,6 +256,8 @@ def get_alignment(
     mask_features: list[str] | None = None,
     shadow: bool = False,
     mask_ref: bool = False,
+    *,
+    strict_masking: bool = False,
 ) -> typing.Iterable[c3_align.Alignment]:
     """yields cogent3 new type Alignments"""
 
@@ -300,6 +302,7 @@ def get_alignment(
                 mask_features=mask_features,
                 shadow=shadow,
                 mask_ref=mask_ref,
+                strict_masking=strict_masking,
             )
 
 
@@ -315,6 +318,7 @@ def _make_alignment(
     mask_features: list[str] | None,
     shadow: bool,
     mask_ref: bool,
+    strict_masking: bool,
 ) -> c3_align.Alignment:
     """builds the alignment for one segment of the reference sequence"""
     # ref_start, ref_end are genomic positions and the ref_record
@@ -431,7 +435,11 @@ def _make_alignment(
     aln.annotation_db = ann_db
 
     if mask_features:
-        aln = aln.with_masked_annotations(biotypes=mask_features, shadow=shadow)
+        aln = aln.with_masked_annotations(
+            biotypes=mask_features,
+            shadow=shadow,
+            strict_masking=strict_masking,
+        )
 
     return aln
 
@@ -453,12 +461,15 @@ class construct_alignment:  # noqa: N801
         mask_features: list[str] | None = None,
         shadow: bool = False,
         mask_ref: bool = False,
+        *,
+        strict_masking: bool = False,
     ) -> None:
         self._align_db = align_db
         self._genomes = genomes
         self._mask_features = mask_features
         self._shadow = shadow
         self._ref_only = mask_ref
+        self._strict_masking = strict_masking
 
     def main(self, segment: eti_genome.genome_segment) -> list[c3_align.Alignment]:
         results = []
@@ -472,6 +483,7 @@ class construct_alignment:  # noqa: N801
             mask_features=self._mask_features,
             shadow=self._shadow,
             mask_ref=self._ref_only,
+            strict_masking=self._strict_masking,
         ):
             aln.source = segment.source
             results.append(aln)
