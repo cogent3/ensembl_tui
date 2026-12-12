@@ -1095,3 +1095,60 @@ def test_aln_cds_masked_repeat_reverse_complemented(apes, apes_aligndb):
         biotype="Simple_repeat",
         rc=True,
     )
+
+
+def _masked_seqs(genomes, align_db, biotype, *, shadow, strict_masking):
+    # human 22:39601548-39601627 holds one Simple_repeat, absent in chimp and gorilla
+    locus = eti_genome.genome_segment(
+        species="homo_sapiens",
+        seqid="22",
+        start=39601548,
+        stop=39601627,
+        unique_id="blah",
+        strand=1,
+    )
+    build_align = eti_align.construct_alignment(
+        align_db=align_db,
+        genomes=genomes,
+        mask_features=[biotype],
+        shadow=shadow,
+        strict_masking=strict_masking,
+    )
+    (aln,) = build_align.main(locus)
+    return {s.name.split(":")[0]: str(s.seq) for s in aln.seqs}
+
+
+def test_strict_masking_shadow_masks_seqs_lacking_biotype(apes, apes_aligndb):
+    seqs = _masked_seqs(
+        apes, apes_aligndb, "not_a_biotype", shadow=True, strict_masking=True
+    )
+    assert all(set(seq) == {"?"} for seq in seqs.values())
+
+
+def test_strict_masking_shadow_keeps_annotated_regions(apes, apes_aligndb):
+    strict = _masked_seqs(
+        apes, apes_aligndb, "Simple_repeat", shadow=True, strict_masking=True
+    )
+    loose = _masked_seqs(
+        apes, apes_aligndb, "Simple_repeat", shadow=True, strict_masking=False
+    )
+    human = strict.pop("homo_sapiens")
+    assert human == loose["homo_sapiens"]
+    assert set(human) != {"?"}
+    assert all(set(seq) == {"?"} for seq in strict.values())
+
+
+# strict masking has no effect without shadow, and shadow alone leaves
+# sequences lacking the biotype unchanged
+@pytest.mark.parametrize(("shadow", "strict_masking"), [(True, False), (False, True)])
+def test_strict_masking_leaves_seqs_unmasked(
+    apes, apes_aligndb, shadow, strict_masking
+):
+    seqs = _masked_seqs(
+        apes,
+        apes_aligndb,
+        "not_a_biotype",
+        shadow=shadow,
+        strict_masking=strict_masking,
+    )
+    assert not any("?" in seq for seq in seqs.values())
