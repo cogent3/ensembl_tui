@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11, <3.15"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -364,7 +364,7 @@ wheels = [
 
 [[package]]
 name = "cogent3"
-version = "2026.4.20a0"
+version = "2026.12.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "charset-normalizer" },
@@ -378,9 +378,9 @@ dependencies = [
     { name = "typeguard" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3b/f6/0d2ba66396e421b22f9e215d21f6baed0ab267f07384916db962ff593904/cogent3-2026.4.20a0.tar.gz", hash = "sha256:739b09bcb7deaf463803a8704e97f4dd4752fdeb2c186f97aeb820d718731df2", size = 17895761, upload-time = "2026-04-20T00:44:40.843Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1d/39/a121988245842ddfc01ec4a08b16216dc1c7ed410762906d62d5b6534919/cogent3-2026.12.11.tar.gz", hash = "sha256:6e9f6cf9cfcf1e259f5d7ecd793f4d0ddc6a6b73876154ec6e066bea98e36570", size = 17194441, upload-time = "2026-12-11T03:44:25.862Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/96/83/f77c995547c494295f99a112edd6f2e76782c240c24aab472afb8ecb6093/cogent3-2026.4.20a0-py3-none-any.whl", hash = "sha256:caf5fba0ee27ce81e48ee7178f82b976dcf673805c59418ec201fa16aee67832", size = 716089, upload-time = "2026-04-20T00:44:38.805Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/ce/226b4b1fa59c0ea5311b8d6354456b71556eff1c27372aeb7a10091f363d/cogent3-2026.12.11-py3-none-any.whl", hash = "sha256:2a15459d4d53c0ea483cde52369c05a5acde34552251d3a6dd8b269457edf0e9", size = 711487, upload-time = "2026-12-11T03:44:23.822Z" },
 ]
 
 [[package]]
@@ -704,14 +704,14 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "click" },
-    { name = "cogent3", specifier = ">=2026.1.12a1" },
+    { name = "cogent3", specifier = ">=2026.12.11" },
     { name = "cogent3-h5seqs", specifier = "==0.7.3" },
     { name = "duckdb" },
     { name = "numba" },
     { name = "numpy" },
     { name = "polars" },
     { name = "pyarrow" },
-    { name = "scinexus", extras = ["rich"] },
+    { name = "scinexus", extras = ["rich"], specifier = ">=2026.10.26" },
     { name = "scitrack" },
     { name = "trogon" },
     { name = "typing-extensions" },
@@ -2358,7 +2358,7 @@ wheels = [
 
 [[package]]
 name = "scinexus"
-version = "2026.4.22b2"
+version = "2026.10.26"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "charset-normalizer" },
@@ -2367,9 +2367,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "typeguard" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c9/a4/7ec94e29d55ea510dfaa69e09f99e28ae0044900e63609fd3bd7bb37d928/scinexus-2026.4.22b2.tar.gz", hash = "sha256:e4cb81e16463d341e18e3b7fb1428b5d8d0c63ef746ea7f98befcd7ad10131d9", size = 324583, upload-time = "2026-04-22T05:58:09.311Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ff/32/07d0d1dd0550346d9288b0c141f72c8c02f9fd4746bdc1c7082e05653c4a/scinexus-2026.10.26.tar.gz", hash = "sha256:2672a588d65806364d82dcca4975c0cc0be5f54a94801416efe78998ae1f17a6", size = 545309, upload-time = "2026-10-26T05:46:35.288Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1a/2d/5452cad773dd1f9a4b95c7263df40f1b146e1f47caf284a5259c5695a8af/scinexus-2026.4.22b2-py3-none-any.whl", hash = "sha256:d568ef5a929a4160a8adbee29fb64c26462dcabfcd72f93a51f1816b79091af6", size = 53639, upload-time = "2026-04-22T05:58:07.723Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/e5/4a5cbcea0c029838f32d229f9a752234d0afd2956f1cd7fad1c612697d9d/scinexus-2026.10.26-py3-none-any.whl", hash = "sha256:ef18f560af443e9c2a54f414585c78f20f413f47b52c70aa7b298f9d23cd3947", size = 78944, upload-time = "2026-10-26T05:46:33.655Z" },
 ]
 
 [package.optional-dependencies]

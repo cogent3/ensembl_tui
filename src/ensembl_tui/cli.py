@@ -522,6 +522,7 @@ def alignments(
 ) -> None:
     """export multiple alignments in fasta format for named genes"""
     import scinexus
+    from scinexus.composable import source_proxy
 
     from ensembl_tui import _align as eti_align
 
@@ -618,11 +619,12 @@ def alignments(
     prog = scinexus.get_progress(show_progress=True)
     progbar = prog.child(leave=True)
     with eti_util.keep_running():
-        for alignments in progbar(
+        for result in progbar(
             maker.as_completed(locations, show_progress=False),
             total=limit or len(locations),
             msg="Getting alignment data",
         ):
+            alignments = result.obj if isinstance(result, source_proxy) else result
             if not alignments:
                 if verbose:
                     eti_util.print_colour(str(alignments), colour="red")
