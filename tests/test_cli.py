@@ -14,7 +14,7 @@ RUNNER = CliRunner()
 
 @pytest.mark.slow
 @pytest.mark.internet
-@pytest.mark.timeout(500)
+@pytest.mark.timeout(60)
 def test_download(tmp_config_just_yeast):
     """runs download, install, drop according to a special test cfg"""
     tmp_dir = tmp_config_just_yeast.parent
@@ -41,6 +41,7 @@ def test_download_no_config():
 
 
 @pytest.mark.internet
+@pytest.mark.timeout(120)
 def test_demo_config(tmp_dir):
     """demo_config works correctly"""
     outdir = tmp_dir / "exported"
@@ -53,6 +54,7 @@ def test_demo_config(tmp_dir):
 
 
 @pytest.mark.internet
+@pytest.mark.timeout(120)
 def test_demo_config_exists(tmp_dir):
     outdir = tmp_dir / "exported"
     outdir.mkdir(parents=True, exist_ok=True)
