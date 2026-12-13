@@ -352,7 +352,7 @@ class GeneView(eti_storage.DuckdbParquetBase, eti_storage.ViewMixin):
     def num_records(self) -> int:
         """returns the number of distinct genes as identified by stable_id"""
         sql = "SELECT COUNT(DISTINCT stable_id) FROM gene_attr"
-        return self.conn.sql(sql).fetchone()[0]
+        return self.conn.sql(sql).limit(1).fetchall()[0][0]
 
     def _get_features_matching(
         self,
@@ -528,10 +528,12 @@ class GeneView(eti_storage.DuckdbParquetBase, eti_storage.ViewMixin):
             "cds_stable_id",
         )
         sql = f"SELECT {','.join(columns)} FROM transcript_attr WHERE transcript_id = {transcript['transcript_id']}"
-        if not (record := self.conn.sql(sql).fetchone()):
+        rows = self.conn.sql(sql).limit(1).fetchall()
+        if not rows:
             msg = f"No CDS spans found for {transcript=}"
             raise ValueError(msg)
 
+        record = rows[0]
         data = dict(zip(columns, record, strict=True))
         if not (spans := data.pop("cds_spans", None)):
             msg = f"No CDS spans found for {transcript=}"
@@ -556,10 +558,12 @@ class GeneView(eti_storage.DuckdbParquetBase, eti_storage.ViewMixin):
     @get_feature_parent.register
     def _(self, transcript: TranscriptData) -> GeneData:
         sql = f"SELECT {','.join(GENE_ATTR_COLUMNS)} FROM gene_attr WHERE gene_id = {transcript['gene_id']}"
-        if not (record := self.conn.sql(sql).fetchone()):
+        rows = self.conn.sql(sql).limit(1).fetchall()
+        if not rows:
             msg = f"No gene spans found for {transcript=}"
             raise ValueError(msg)
 
+        record = rows[0]
         gene = dict(zip(GENE_ATTR_COLUMNS, record, strict=True))
         spans = numpy.array([sorted([gene["start"], gene["stop"]])], dtype=numpy.int32)
         stable_id = gene.pop("stable_id")
@@ -578,10 +582,12 @@ class GeneView(eti_storage.DuckdbParquetBase, eti_storage.ViewMixin):
             "transcript_stable_id",
         )
         sql = f"SELECT {','.join(columns)} FROM transcript_attr WHERE transcript_id = {cds['transcript_id']}"
-        if not (record := self.conn.sql(sql).fetchone()):
+        rows = self.conn.sql(sql).limit(1).fetchall()
+        if not rows:
             msg = f"No transcript spans found for {cds=}"
             raise ValueError(msg)
 
+        record = rows[0]
         transcript = dict(zip(columns, record, strict=True))
         spans = transcript.pop("transcript_spans")
         spans = eti_storage.blob_to_array(spans)
@@ -733,7 +739,7 @@ class RepeatView(eti_storage.DuckdbParquetBase, eti_storage.ViewMixin):
     def num_records(self) -> int:
         """returns the number of rows in repeat_feature"""
         sql = "SELECT COUNT(*) FROM repeat_feature"
-        return self.conn.sql(sql).fetchone()[0]
+        return self.conn.sql(sql).limit(1).fetchall()[0][0]
 
     def get_features_matching(
         self,

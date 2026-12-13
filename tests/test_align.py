@@ -152,9 +152,9 @@ def test_aligndb_records_skip_duplicated_block_ids(small_records):
     agg = empty_align_agg_gap_store()
     eti_ingest_align.add_records(conn=agg, records=small_records)
     sql = "SELECT COUNT(*) FROM align_blocks"
-    count = agg.sql(sql).fetchone()[0]
+    count = agg.sql(sql).limit(1).fetchall()[0][0]
     eti_ingest_align.add_records(conn=agg, records=small_records)
-    assert agg.sql(sql).fetchone()[0] == count
+    assert agg.sql(sql).limit(1).fetchall()[0][0] == count
 
 
 def test_aligndb_records_skip_duplicates_within_a_batch(small_records):
@@ -163,7 +163,7 @@ def test_aligndb_records_skip_duplicates_within_a_batch(small_records):
     agg = empty_align_agg_gap_store()
     eti_ingest_align.add_records(conn=agg, records=small_records + small_records)
     sql = "SELECT COUNT(*) FROM align_blocks"
-    assert agg.sql(sql).fetchone()[0] == len(small_records)
+    assert agg.sql(sql).limit(1).fetchall()[0][0] == len(small_records)
 
 
 def test_aligndb_records_skip_duplicates_from_another_file(small_records):
@@ -177,7 +177,7 @@ def test_aligndb_records_skip_duplicates_from_another_file(small_records):
     agg = empty_align_agg_gap_store()
     eti_ingest_align.add_records(conn=agg, records=small_records + from_other_file)
     sql = "SELECT COUNT(*) FROM align_blocks"
-    assert agg.sql(sql).fetchone()[0] == len(small_records)
+    assert agg.sql(sql).limit(1).fetchall()[0][0] == len(small_records)
 
 
 def test_align_record_eq_with_differing_gap_spans():
@@ -216,7 +216,7 @@ def test_aligndb_records_keep_paralogues_within_a_block(small_records):
     agg = empty_align_agg_gap_store()
     eti_ingest_align.add_records(conn=agg, records=[*small_records, paralogue])
     sql = "SELECT COUNT(*) FROM align_blocks"
-    assert agg.sql(sql).fetchone()[0] == len(small_records) + 1
+    assert agg.sql(sql).limit(1).fetchall()[0][0] == len(small_records) + 1
 
 
 # fixture to make synthetic genome and alignment db

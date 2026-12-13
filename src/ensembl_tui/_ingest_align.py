@@ -78,7 +78,7 @@ def add_records(
     # usual case
     col_order = [c for c in eti_align.ALIGN_ATTR_COLS if c != "align_id"]
     used: set[int] = set()
-    if conn.sql("SELECT COUNT(*) from align_blocks").fetchone()[0]:
+    if conn.sql("SELECT COUNT(*) from align_blocks").limit(1).fetchall()[0][0]:
         block_ids = tuple({r.block_id for r in records})
         val_placeholder = ", ".join("?" * len(block_ids))
         sql = f"SELECT DISTINCT(block_id) from align_blocks WHERE block_id IN ({val_placeholder})"

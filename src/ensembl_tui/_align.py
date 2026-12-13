@@ -213,7 +213,9 @@ class AlignDb(eti_storage.DuckdbParquetBase):
     def num_records(self) -> int:
         return typing.cast(
             "int",
-            self.conn.sql(f"SELECT COUNT(*) from {self._tables[0]}").fetchone()[0],
+            self.conn.sql(f"SELECT COUNT(*) from {self._tables[0]}")
+            .limit(1)
+            .fetchall()[0][0],
         )
 
     def close(self) -> None:
