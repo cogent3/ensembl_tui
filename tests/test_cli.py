@@ -766,3 +766,50 @@ def test_alignments_mask_shadow(apes_install_path, tmp_dir, ref_genes, shadow):
     assert r.exit_code == 0, r.output
     dstore = cogent3.open_data_store(outdir, suffix="fa", mode="r")
     assert _check_alignments(dstore, masked=True, just_ref=True, shadow=shadow)
+
+
+def _alignments_args(install_path, outdir, ref_genes) -> list[str]:
+    return [
+        f"-i{install_path}",
+        "--outdir",
+        f"{outdir}",
+        "--align_name",
+        "*primate*",
+        "--ref",
+        "Human",
+        "--ref_genes",
+        ref_genes,
+    ]
+
+
+def test_alignments_strict_masking(apes_install_path, tmp_dir, ref_genes):
+    outdir = tmp_dir / "output"
+    args = _alignments_args(apes_install_path, outdir, ref_genes)
+    args += ["--mask_shadow", "not_a_biotype", "--strict_masking"]
+
+    r = RUNNER.invoke(eti_cli.alignments, args, catch_exceptions=False)
+    assert r.exit_code == 0, r.output
+    dstore = cogent3.open_data_store(outdir, suffix="fa", mode="r")
+    loader = cogent3.get_app("load_aligned", moltype="dna")
+    alns = [loader(m) for m in dstore.completed]
+    assert alns
+    assert all(set(str(s).replace("-", "")) == {"?"} for aln in alns for s in aln.seqs)
+
+
+# the command's own argument errors exit with 1, click usage errors with 2
+@pytest.mark.parametrize(
+    "extra_args",
+    [
+        ["--strict_masking"],
+        ["--mask", "Simple_repeat", "--strict_masking"],
+        ["--mask_shadow", "Simple_repeat", "--mask_ref", "--strict_masking"],
+    ],
+)
+def test_alignments_strict_masking_invalid(
+    apes_install_path, tmp_dir, ref_genes, extra_args
+):
+    outdir = tmp_dir / "output"
+    args = _alignments_args(apes_install_path, outdir, ref_genes) + extra_args
+
+    r = RUNNER.invoke(eti_cli.alignments, args, catch_exceptions=False)
+    assert r.exit_code == 1, r.output

@@ -69,18 +69,18 @@ jobs:
         run: |
           curl -L -o tests/data/apes-115-maf.zip "https://www.dropbox.com/scl/fi/2wmle5kzjdqralppvddsr/apes-115-maf.zip?rlkey=u1hbfo0jqwhfkfukntgx5tbfn&dl=1"
 
-      - name: Unzip data files
-        run: |
-          cd tests/data
-          unzip -o -q small-115.zip
-          unzip -o -q apes-115.zip
-          unzip -o -q apes-115-maf.zip
-
       - name: Install uv
         uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
+
+      - name: Unzip data files
+        working-directory: tests/data
+        run: |
+          uv run --no-project python -m zipfile -e small-115.zip .
+          uv run --no-project python -m zipfile -e apes-115.zip .
+          uv run --no-project python -m zipfile -e apes-115-maf.zip .
 
       - name: Check the lockfile is current
         run: uv lock --check

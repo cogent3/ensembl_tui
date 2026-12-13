@@ -150,12 +150,12 @@ def get_species_coord_system_ids(
     WHERE meta_key = 'species.db_name'
     AND meta_value = ?
     """
-    result = conn.execute(sql, [genome_name]).fetchone()
-    if not result:
+    rows = conn.sql(sql, params=[genome_name]).limit(1).fetchall()
+    if not rows:
         msg = f"No species_id found in meta table for genome_name={genome_name}"
         raise ValueError(msg)
 
-    species_id = result[0]
+    species_id = rows[0][0]
 
     # Step 2: Get coord_system_id values for this species_id
     sql = """

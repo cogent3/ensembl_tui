@@ -97,15 +97,19 @@ class HomologyDb(eti_storage.DuckdbParquetBase):
         FROM homology_groups_attr
         WHERE homology_type = ? AND stableid = ?
         """
-        homology_id = self.conn.sql(
-            sql,
-            params=(relationship_type, gene_id),
-        ).fetchone()
+        rows = (
+            self.conn.sql(
+                sql,
+                params=(relationship_type, gene_id),
+            )
+            .limit(1)
+            .fetchall()
+        )
 
-        if not homology_id:
+        if not rows:
             return result
 
-        homology_id = homology_id[0]
+        homology_id = rows[0][0]
         sql = """SELECT
         homology_id,
         STRING_AGG(stableid, ' ') AS agg_stableid,
@@ -151,7 +155,7 @@ class HomologyDb(eti_storage.DuckdbParquetBase):
     def num_records(self) -> int:
         """number of distinct homology_id's"""
         sql = "SELECT COUNT(DISTINCT homology_id) FROM homology_groups_attr"
-        return self.conn.sql(sql).fetchone()[0]
+        return self.conn.sql(sql).limit(1).fetchall()[0][0]
 
     def count_distinct(
         self,

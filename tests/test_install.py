@@ -172,9 +172,13 @@ def test_write_parquet(downloaded_cfg):
     assert pqt_path.suffix == ".parquet"
     db = duckdb.connect(":memory:")
     db.sql(f"CREATE TABLE gene AS SELECT * FROM read_parquet('{pqt_path}')")
-    (got,) = db.sql(
-        "SELECT COUNT(*) FROM gene WHERE biotype = 'protein_coding'",
-    ).fetchone()
+    [(got,)] = (
+        db.sql(
+            "SELECT COUNT(*) FROM gene WHERE biotype = 'protein_coding'",
+        )
+        .limit(1)
+        .fetchall()
+    )
     assert got > 6_000
 
 
@@ -689,9 +693,13 @@ def test_make_transcript_attr(mixed_data):
     sql = "SELECT * FROM transcript_attr"
     records = conn.sql(sql).fetchall()
     assert len(records) == 2
-    (result,) = conn.sql(
-        "SELECT cds_spans FROM transcript_attr WHERE transcript_id = 12",
-    ).fetchone()
+    [(result,)] = (
+        conn.sql(
+            "SELECT cds_spans FROM transcript_attr WHERE transcript_id = 12",
+        )
+        .limit(1)
+        .fetchall()
+    )
     spans = eti_storage.blob_to_array(result)
     expect = numpy.array([[900, 1000], [1100, 1200], [1300, 1400]], dtype=numpy.int32)
     assert numpy.allclose(spans, expect)

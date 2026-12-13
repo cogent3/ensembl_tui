@@ -100,8 +100,8 @@ class DuckdbParquetBase:
             if not parquet_file.exists():
                 # possibly in memory, so we run a query
                 sql = f"SELECT EXISTS(SELECT 1 FROM {table} LIMIT 1)"
-                r = self.conn.sql(sql).fetchone()
-                if r and r[0]:
+                rows = self.conn.sql(sql).limit(1).fetchall()
+                if rows and rows[0][0]:
                     return True
             elif parquet_file.stat().st_size > 1024:
                 # ad hoc threshold of 1kb

@@ -28,7 +28,7 @@ def drop_annotations(genome_dir: pathlib.Path, seqid: str = "22"):
         JOIN coord_system cs ON sr.coord_system_id = cs.coord_system_id
         WHERE sr.name = '{seqid}' AND cs.attrib = 'default_version'
         """
-    (chrom_id,) = rv.conn.sql(query).fetchone()
+    [(chrom_id,)] = rv.conn.sql(query).limit(1).fetchall()
     # then "delete" those rows
     rv.conn.sql(f"DELETE FROM repeat_feature WHERE seq_region_id != {chrom_id}")
 
