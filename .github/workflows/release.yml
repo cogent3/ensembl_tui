@@ -90,7 +90,7 @@ jobs:
 
       - name: "Run nox for ${{ matrix.python-version }}"
         run: |
-          nox -s test-${{ matrix.python-version }} -- -m 'not internet'
+          nox -s test-${{ matrix.python-version }} -- -m 'not internet' --timeout-method=thread
 
 
   build:

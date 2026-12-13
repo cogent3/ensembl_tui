@@ -24,7 +24,7 @@ dependencies = [
     "click",
     "cogent3>=2026.12.11",
     "cogent3-h5seqs==0.7.3",
-    "duckdb",
+    "duckdb>=2.0",
     "numba",
     "numpy",
     "polars",
