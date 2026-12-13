@@ -98,7 +98,7 @@ jobs:
 
       - name: "Run nox for ${{ matrix.python-version }}"
         run: |
-          nox -s test-${{ matrix.python-version }} -- -m 'not internet' --durations=10 --cov-report lcov:lcov-${{matrix.os}}-${{matrix.python-version}}.lcov --cov-report term --cov-append --cov ensembl_tui
+          nox -s test-${{ matrix.python-version }} -- -m 'not internet' --timeout-method=thread --durations=10 --cov-report lcov:lcov-${{matrix.os}}-${{matrix.python-version}}.lcov --cov-report term --cov-append --cov ensembl_tui
 
       - name: Coveralls Parallel
         uses: coverallsapp/github-action@v2
@@ -136,7 +136,7 @@ jobs:
 
       - name: "Run nox for ${{ matrix.python-version }}"
         run: |
-          nox -s test-${{ matrix.python-version }} -- -m 'internet' --durations=10 --cov-report lcov:lcov-${{matrix.os}}-${{matrix.python-version}}-internet.lcov --cov-report term --cov-append --cov ensembl_tui
+          nox -s test-${{ matrix.python-version }} -- -m 'internet' --timeout-method=thread --durations=10 --cov-report lcov:lcov-${{matrix.os}}-${{matrix.python-version}}-internet.lcov --cov-report term --cov-append --cov ensembl_tui
 
       - name: Coveralls Parallel
         uses: coverallsapp/github-action@v2
