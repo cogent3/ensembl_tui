@@ -630,7 +630,7 @@ wheels = [
 
 [[package]]
 name = "ensembl-tui"
-version = "0.7.9"
+version = "0.7.10"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
